@@ -5,3 +5,5 @@
 2026-11-27T11:30:34Z start payments
 2026-11-27T11:34:12Z rollback 1.0.0 (end of rehearsal)
 2026-11-27T11:39:30Z deploy 1.1.0 (official run)
+2026-11-27T11:54:34Z stop payments
+2026-11-27T11:56:36Z start payments

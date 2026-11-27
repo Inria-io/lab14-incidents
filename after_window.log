@@ -1,0 +1,6 @@
+webhook-1  | 2026-11-27T11:30:22.520022774Z /pager [FIRING] TargetDown {'instance': 'payments:8000', 'job': 'payments', 'severity': 'page'} :: payments is down (no successful scrape for 30s)
+webhook-1  | 2026-11-27T11:31:34.473558036Z /pager [FIRING] HighErrorRatio {'job': 'payments', 'severity': 'page'} :: payments: 8.259% of requests fail with 5xx (threshold 5%, 5m window)
+webhook-1  | 2026-11-27T11:35:32.686786680Z /pager [RESOLVED] TargetDown {'instance': 'payments:8000', 'job': 'payments', 'severity': 'page'} :: payments is down (no successful scrape for 30s)
+webhook-1  | 2026-11-27T11:36:44.606984676Z /pager [RESOLVED] HighErrorRatio {'job': 'payments', 'severity': 'page'} :: payments: 5.205% of requests fail with 5xx (threshold 5%, 5m window)
+webhook-1  | 2026-11-27T11:45:06.119563782Z /pager [FIRING] HighErrorRatio {'job': 'payments', 'severity': 'page'} :: payments: 7.87% of requests fail with 5xx (threshold 5%, 5m window)
+webhook-1  | 2026-11-27T11:53:02.733610312Z /tickets [FIRING] CheckoutSlowBurn {'severity': 'ticket', 'slo': 'checkout'} :: Checkout error budget burning 6.246x too fast (6h window, threshold 6x)
