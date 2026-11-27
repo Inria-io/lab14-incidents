@@ -52,11 +52,11 @@ docker compose logs -f webhook
 | Stack started (payments 1.0.0, starter config) | 2026-11-23 13:04:58 UTC |
 | Deploy payments 1.1.0 (#1) | 2026-11-27 06:34:23 UTC |
 | Rollback to 1.0.0 (#1) | 2026-11-27 07:30:52 UTC |
-| Deploy payments 1.1.0 (#2) | 2026-11-27 11:26:13 UTC |
+| Deploy payments 1.1.0 (#2, test run) | 2026-11-27 11:26:13 UTC |
 | Rollback to 1.0.0 (#2) | <…> |
-| Deploy payments 1.1.0 (Final Challenge) | 2026-11-27 11:26:13 UTC (same deploy as #2) |
-| `docker compose stop payments` | <…> |
-| `docker compose start payments` | <…> |
+| Deploy payments 1.1.0 (Final Challenge) | 2026-11-27 11:39:30 UTC |
+| `docker compose stop payments` | 2026-11-27 11:54:34 UTC |
+| `docker compose start payments` | 2026-11-27 11:56:36 UTC |
 | Final rollback to 1.0.0 | <…> |
 
 ---
@@ -394,20 +394,24 @@ Roll back to 1.0.0 for 15 minutes, then deploy 1.1.0 for 15 minutes, and count a
 
 | Event | Time (UTC) |
 |---|---|
-| Window start (15 min of 1.0.0) | 2026-11-27 11:11:13 UTC |
-| Deploy 1.1.0 | 2026-11-27 11:26:13 UTC |
-| Window end (15 min after deploy) | 2026-11-27 11:41:13 UTC |
+| Window start (15 min of 1.0.0) | 2026-11-27 11:24:31 UTC |
+| Deploy 1.1.0 (official run, `fc.sh`) | 2026-11-27 11:39:30 UTC |
+| Window end (15 min after deploy) | 2026-11-27 11:54:33 UTC |
 
-📸 **[SCREENSHOT 3.4: webhook log after the fix (few lines, `/pager` for `HighErrorRatio`)]**
-📸 **[SCREENSHOT 3.5: counting commands and numbers]**
+![Screenshot 3.4: Prometheus alerts page with the new alerts during the 1.1.0 phase, HighErrorRatio FIRING](screenshots/3.4-alerts-during-1.1.0.png)
+
+*Figure 3.4 — Prometheus alerts page while payments runs 1.1.0 (after the fix): the new `HighErrorRatio` is FIRING (one alert for the service instead of one notification per label combination), `CheckoutSlowBurn` is FIRING as well, `TargetDown` and `CheckoutFastBurn` are inactive.*
+![Screenshot 3.5: output of fc.sh, count of notifications in the after window 11:24:31 to 11:54:33 UTC: FIRING 4, RESOLVED 2, then stop and start of payments](screenshots/3.5-fc-count-stop-start.png)
+
+*Figure 3.5 — output of `fc.sh` (the script that runs the Final Challenge and records every time). After 15 minutes on 1.1.0 it counts the notifications of the window **11:24:31–11:54:33 UTC**: **FIRING 4, RESOLVED 2**. Note: this window also contains the short test stop of payments (11:29:20–11:30:50, see Figures 3.3c–3.3e), so the real number for the official run is not higher than these 6 notifications. Then the script stops payments at 11:54:34 and starts it again at 11:56:36 UTC.*
 
 ### 3.4 Before / after
 
 | | Before (starter) | After (fixed) |
 |---|---|---|
-| FIRING notifications in 30 min | 51 | <…> |
-| RESOLVED notifications | 14 | <…> |
-| Total notifications | 65 | <…> |
+| FIRING notifications in 30 min | 51 | 4 |
+| RESOLVED notifications | 14 | 2 |
+| Total notifications | 65 | 6 |
 | Distinct alert names | 2 (`ErrorsDetected` ×60, `CheckoutSlowBurn` ×5) | <…> |
 | Notifications that needed a human | <1 incident, buried in noise> | <1, with a number and runbook> |
 | Delay before first useful notification | <…> | <≈2–3 min (`for: 2m` + `group_wait: 30s`)> |
