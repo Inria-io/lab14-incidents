@@ -1,0 +1,61 @@
+# PHASE "BEFORE": starter alerts (noisy) + checkout SLO rules (Task 2)
+# Use:  cp monitoring/rules.before.yml monitoring/rules.yml && curl -X POST localhost:9090/-/reload
+groups:
+  - name: starter
+    rules:
+      - alert: TargetDown
+        expr: up == 0
+        for: 30s
+        labels: { severity: page }
+        annotations:
+          summary: "{{ $labels.job }} is down"
+
+      # Written in a hurry during the last incident. Everybody mutes it.
+      - alert: ErrorsDetected
+        expr: rate(http_requests_total{status=~"5.."}[1m]) > 0
+        labels: { severity: page }
+        annotations:
+          summary: "errors!!!"
+
+  - name: checkout-slo
+    rules:
+      # ---- recording rules: checkout error ratio per window ----
+      - record: checkout:error_ratio:rate5m
+        expr: |
+          (sum(rate(http_requests_total{job="shop",route="/api/checkout",status=~"5.."}[5m])) or vector(0))
+          / sum(rate(http_requests_total{job="shop",route="/api/checkout"}[5m]))
+      - record: checkout:error_ratio:rate30m
+        expr: |
+          (sum(rate(http_requests_total{job="shop",route="/api/checkout",status=~"5.."}[30m])) or vector(0))
+          / sum(rate(http_requests_total{job="shop",route="/api/checkout"}[30m]))
+      - record: checkout:error_ratio:rate1h
+        expr: |
+          (sum(rate(http_requests_total{job="shop",route="/api/checkout",status=~"5.."}[1h])) or vector(0))
+          / sum(rate(http_requests_total{job="shop",route="/api/checkout"}[1h]))
+      - record: checkout:error_ratio:rate6h
+        expr: |
+          (sum(rate(http_requests_total{job="shop",route="/api/checkout",status=~"5.."}[6h])) or vector(0))
+          / sum(rate(http_requests_total{job="shop",route="/api/checkout"}[6h]))
+
+      # ---- burn-rate alerts (SLO 99.5% => error budget 0.005) ----
+      - alert: CheckoutFastBurn
+        expr: |
+          (checkout:error_ratio:rate1h / 0.005 > 14.4)
+          and
+          (checkout:error_ratio:rate5m / 0.005 > 14.4)
+        for: 2m
+        labels: { severity: page, slo: checkout }
+        annotations:
+          summary: "Checkout error budget burning {{ $value | humanize }}x too fast (1h window, threshold 14.4x)"
+          runbook_url: "https://github.com/<YOUR-GITHUB-USER>/lab14-incidents/blob/main/runbooks/checkout-slo.md"
+
+      - alert: CheckoutSlowBurn
+        expr: |
+          (checkout:error_ratio:rate6h / 0.005 > 6)
+          and
+          (checkout:error_ratio:rate30m / 0.005 > 6)
+        for: 5m
+        labels: { severity: ticket, slo: checkout }
+        annotations:
+          summary: "Checkout error budget burning {{ $value | humanize }}x too fast (6h window, threshold 6x)"
+          runbook_url: "https://github.com/<YOUR-GITHUB-USER>/lab14-incidents/blob/main/runbooks/checkout-slo.md"

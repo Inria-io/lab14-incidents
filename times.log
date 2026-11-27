@@ -1,0 +1,7 @@
+2026-11-27T06:34:19Z deploy 1.1.0 #1
+2026-11-27T07:30:31Z rollback 1.0.0 #1
+2026-11-27T11:25:58Z deploy 1.1.0 #2 (Final Challenge)
+2026-11-27T11:29:03Z stop payments
+2026-11-27T11:30:34Z start payments
+2026-11-27T11:34:12Z rollback 1.0.0 (end of rehearsal)
+2026-11-27T11:39:30Z deploy 1.1.0 (official run)
